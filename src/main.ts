@@ -68,11 +68,11 @@ function show(id: string): void {
   </article>`;
 
   const ta = document.getElementById("sql") as HTMLTextAreaElement;
-  ta.value = L.examples[0][1];
+  setSql(ta, L.examples[0][1]);
   main.querySelectorAll<HTMLButtonElement>(".chip").forEach(
     (c) =>
       (c.onclick = () => {
-        ta.value = L.examples[Number(c.dataset.i)][1];
+        setSql(ta, L.examples[Number(c.dataset.i)][1]);
         ta.focus();
       }),
   );
@@ -86,7 +86,7 @@ function show(id: string): void {
   if (L.ex) {
     document.getElementById("check")!.onclick = () => void checkExercise();
     document.getElementById("sol")!.onclick = () => {
-      ta.value = L.ex!.solution;
+      setSql(ta, L.ex!.solution);
       void runEditor();
     };
   }
@@ -98,6 +98,13 @@ function show(id: string): void {
     };
   }
   void refreshSchemaCards();
+}
+
+/** Load a query into the editor and grow it to show the whole query. */
+function setSql(ta: HTMLTextAreaElement, sql: string): void {
+  ta.value = sql;
+  ta.style.height = "auto";
+  ta.style.height = `${Math.min(ta.scrollHeight, 460)}px`;
 }
 
 function out(html: string): void {
