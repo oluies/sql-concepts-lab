@@ -84,7 +84,7 @@ sequenceDiagram
   M->>M: buildNav() + show("select")
   Note over M: lessons render at once,<br/>Run/Check disabled
   M->>D: boot()
-  D->>D: selectBundle(MVP / EH)
+  D->>D: selectBundle(base)
   D->>W: new Worker + instantiate(.wasm)
   D->>W: seed() — load trading book
   D->>W: PRAGMA version
@@ -215,8 +215,10 @@ dependencies current on a weekly schedule.
   event handlers in `main.ts`. The app is small enough that a framework would add
   more weight (and a larger WASM-plus-runtime payload) than it saves.
 - **Engine on a worker.** DuckDB runs in a Web Worker, so long queries never
-  block the UI thread. `db.ts` selects the EH (exception-handling) bundle where
-  supported and falls back to MVP.
+  block the UI thread. `db.ts` ships only the single-threaded `base` bundle,
+  because the `threads` bundle needs a cross-origin isolated page, which static
+  hosting does not provide. Every bundle requires WebAssembly exception handling;
+  there is no longer an MVP fallback for older browsers.
 - **Content as data.** Lessons, examples and exercises are plain TypeScript
   objects in `lessons.ts`. Adding a lesson is a data edit, not a code change.
 - **Privacy by construction.** `analytics.ts` is a no-op unless a GoatCounter
