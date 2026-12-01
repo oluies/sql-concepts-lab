@@ -165,6 +165,11 @@ erDiagram
     varchar asset_class
     varchar currency
   }
+  DATAPOINT_DIMENSION {
+    int datapoint_id PK
+    varchar axis PK
+    varchar member
+  }
   TRADES {
     int trade_id PK
     int trader_id FK
@@ -179,6 +184,11 @@ erDiagram
 The relationships are conceptual: `trades` carries `trader_id` and `isin`
 columns, but the seed defines no foreign-key constraints, which is what makes the
 anti-join / orphan-row lessons meaningful.
+
+`datapoint_dimension` stands apart from the trading book. It stores one row per
+(datapoint, axis) pair, and datapoints carry different numbers of axes, which is
+what the relational-division lesson ("which datapoints have all of these
+pairs?") needs.
 
 ## Build and deploy
 

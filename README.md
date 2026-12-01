@@ -8,9 +8,9 @@ Ten lessons in three levels, each with runnable examples and an exercise checked
 
 - Foundations: SELECT/WHERE, ORDER BY/LIMIT/DISTINCT, NULL and three-valued logic
 - Working level: joins (INNER/LEFT/ANTI), GROUP BY/HAVING, subqueries and CTEs
-- Advanced: window functions and QUALIFY, set operations and ROLLUP, EXPLAIN/EXPLAIN ANALYZE, SQL dialects (T-SQL vs DuckDB vs standard)
+- Advanced: VALUES lists and relational division, window functions and QUALIFY, set operations and ROLLUP, EXPLAIN/EXPLAIN ANALYZE, SQL dialects (T-SQL vs DuckDB vs standard)
 
-The sample dataset is a small trading book (traders, instruments, trades) with deliberate gaps and NULL values that the join and NULL lessons depend on. The schema panel is generated live from `information_schema`.
+The sample dataset is a small trading book (traders, instruments, trades) with deliberate gaps and NULL values that the join and NULL lessons depend on. A fourth table, `datapoint_dimension`, holds one row per datapoint and axis for the subqueries lesson. The schema panel is generated live from `information_schema`.
 
 ## Development
 

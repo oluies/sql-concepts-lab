@@ -186,6 +186,43 @@ export const LESSONS: Lesson[] = [
     },
   },
   {
+    id: "division",
+    grp: "Advanced",
+    lvl: "Advanced",
+    title: "Subqueries: VALUES lists and relational division",
+    prose: `<p>The table <code>datapoint_dimension</code> describes each datapoint with one row per axis: datapoint 1001 is an <em>amount</em>, of <em>credit transfers</em>, that were <em>fraudulent</em>, and so on. The question "which datapoints have <strong>all</strong> of these axis/member pairs?" cannot be answered by a plain <code>WHERE</code>, because each pair lives on a different row and no single row satisfies them all.</p>
+<p><code>VALUES</code> is a table constructor: a list of rows written inline. Put it in a CTE with a column list, <code>WITH want(axis, member) AS (VALUES (...), (...))</code>, and the wanted pairs become a small table you can join to like any other.</p>
+<p>The pattern is then: join the data to the wanted list, group by datapoint, and keep the groups whose number of matches equals the number of wanted rows. That number comes from a scalar subquery, <code>(SELECT count(*) FROM want)</code>, so nothing needs changing when you add a pair to the list. This "has all of" question is called relational division.</p>
+<p class="note">Counting matches is only correct when a datapoint cannot match the same wanted row twice. Here the primary key (datapoint_id, axis) guarantees it; without such a key, use <code>count(DISTINCT axis)</code>.</p>`,
+    examples: [
+      [
+        "one datapoint's axes",
+        "SELECT axis, member\nFROM datapoint_dimension\nWHERE datapoint_id = 1001\nORDER BY axis",
+      ],
+      [
+        "VALUES is a table",
+        "WITH want(axis, member) AS (VALUES\n  ('Form of payment',             'Credit transfers'),\n  ('Type of payment transaction', 'Fraudulent payment transaction'),\n  ('Metric',                      'Amount of payment'))\nSELECT * FROM want",
+      ],
+      [
+        "has all wanted pairs",
+        "WITH want(axis, member) AS (VALUES\n  ('Form of payment',             'Credit transfers'),\n  ('Type of payment transaction', 'Fraudulent payment transaction'),\n  ('Metric',                      'Amount of payment'))\nSELECT datapoint_id\nFROM datapoint_dimension\nJOIN want USING (axis, member)\nGROUP BY datapoint_id\nHAVING count(*) = (SELECT count(*) FROM want)\nORDER BY datapoint_id",
+      ],
+      [
+        "exactly these, nothing more",
+        "WITH want(axis, member) AS (VALUES\n  ('Form of payment', 'Credit transfers'),\n  ('Metric',          'Amount of payment'))\nSELECT d.datapoint_id\nFROM datapoint_dimension d\nJOIN want USING (axis, member)\nGROUP BY d.datapoint_id\nHAVING count(*) = (SELECT count(*) FROM want)\n   -- correlated: all axes of this datapoint, matched or not\n   AND count(*) = (SELECT count(*)\n                   FROM datapoint_dimension a\n                   WHERE a.datapoint_id = d.datapoint_id)",
+      ],
+      [
+        "same question, NOT EXISTS",
+        "WITH want(axis, member) AS (VALUES\n  ('Form of payment',             'Credit transfers'),\n  ('Type of payment transaction', 'Fraudulent payment transaction'),\n  ('Metric',                      'Amount of payment'))\n-- datapoints for which no wanted pair is missing\nSELECT DISTINCT d.datapoint_id\nFROM datapoint_dimension d\nWHERE NOT EXISTS (\n  SELECT 1 FROM want w\n  WHERE NOT EXISTS (\n    SELECT 1 FROM datapoint_dimension x\n    WHERE x.datapoint_id = d.datapoint_id\n      AND x.axis = w.axis AND x.member = w.member))\nORDER BY d.datapoint_id",
+      ],
+    ],
+    ex: {
+      task: "With a VALUES CTE named want(axis, member) holding ('Type of payment transaction', 'Fraudulent payment transaction') and ('Type of payment channel', 'Initiated via remote payment channel'), return the datapoint_id of every datapoint that has both pairs.",
+      solution:
+        "WITH want(axis, member) AS (VALUES ('Type of payment transaction', 'Fraudulent payment transaction'), ('Type of payment channel', 'Initiated via remote payment channel')) SELECT datapoint_id FROM datapoint_dimension JOIN want USING (axis, member) GROUP BY datapoint_id HAVING count(*) = (SELECT count(*) FROM want)",
+    },
+  },
+  {
     id: "window",
     grp: "Advanced",
     lvl: "Advanced",
