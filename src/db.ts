@@ -1,13 +1,12 @@
 import * as duckdb from "@duckdb/duckdb-wasm";
-import duckdb_wasm_mvp from "@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url";
-import mvp_worker from "@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url";
-import duckdb_wasm_eh from "@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url";
-import eh_worker from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";
+import duckdb_wasm_base from "@duckdb/duckdb-wasm/dist/duckdb-base.wasm?url";
+import base_worker from "@duckdb/duckdb-wasm/dist/duckdb-browser-base.worker.js?url";
 import { SEED } from "./seed";
 
+// Only the single-threaded bundle: the threads bundle needs a cross-origin
+// isolated page, which static hosting such as GitHub Pages does not provide.
 const MANUAL_BUNDLES: duckdb.DuckDBBundles = {
-  mvp: { mainModule: duckdb_wasm_mvp, mainWorker: mvp_worker },
-  eh: { mainModule: duckdb_wasm_eh, mainWorker: eh_worker },
+  base: { mainModule: duckdb_wasm_base, mainWorker: base_worker },
 };
 
 let conn: duckdb.AsyncDuckDBConnection;

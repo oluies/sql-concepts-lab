@@ -3,6 +3,9 @@
 //  - trader David Ek (6) has no trades
 //  - instrument EIB FRN 2031 has never traded
 //  - trades 117 and 118 have NULL price (pending confirmation)
+// datapoint_dimension is a separate attribute table for the subqueries
+// lesson: one row per (datapoint, axis), as in statistical reporting models.
+// Datapoints carry different numbers of axes on purpose (1005 has only two).
 export const SEED: string[] = [
   `CREATE OR REPLACE TABLE traders (
   trader_id  INTEGER PRIMARY KEY,
@@ -63,4 +66,34 @@ export const SEED: string[] = [
  (120,3,'SE0000108656','SELL',   3000, 65.4500, TIMESTAMP '2026-06-11 10:52:03'),
  (121,4,'SE0000108656','BUY',    9000, 65.2000, TIMESTAMP '2026-06-11 14:08:46'),
  (122,5,'DE0001102580','SELL', 500000,101.3100, TIMESTAMP '2026-06-12 09:14:22')`,
+  `CREATE OR REPLACE TABLE datapoint_dimension (
+  datapoint_id INTEGER,
+  axis         VARCHAR,
+  member       VARCHAR,
+  PRIMARY KEY (datapoint_id, axis)
+)`,
+  `INSERT INTO datapoint_dimension VALUES
+ (1001,'Metric',                     'Amount of payment'),
+ (1001,'Form of payment',            'Credit transfers'),
+ (1001,'Type of payment transaction','Fraudulent payment transaction'),
+ (1001,'Type of payment channel',    'Initiated via remote payment channel'),
+ (1001,'Geographical breakdown',     'Domestic'),
+ (1002,'Metric',                     'Number of payments'),
+ (1002,'Form of payment',            'Credit transfers'),
+ (1002,'Type of payment transaction','Fraudulent payment transaction'),
+ (1002,'Type of payment channel',    'Initiated via remote payment channel'),
+ (1002,'Geographical breakdown',     'Domestic'),
+ (1003,'Metric',                     'Amount of payment'),
+ (1003,'Form of payment',            'Credit transfers'),
+ (1003,'Type of payment transaction','Fraudulent payment transaction'),
+ (1003,'Geographical breakdown',     'Cross-border'),
+ (1004,'Metric',                     'Amount of payment'),
+ (1004,'Form of payment',            'Card payments'),
+ (1004,'Type of payment transaction','Fraudulent payment transaction'),
+ (1004,'Type of payment channel',    'Initiated via remote payment channel'),
+ (1005,'Metric',                     'Amount of payment'),
+ (1005,'Form of payment',            'Credit transfers'),
+ (1006,'Metric',                     'Number of payments'),
+ (1006,'Form of payment',            'Card payments'),
+ (1006,'Type of payment channel',    'Initiated via non-remote payment channel')`,
 ];
